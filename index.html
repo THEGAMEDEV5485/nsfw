@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>MyTube</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--y:#F7981D;--bg:#000;--s:#121212;--s2:#1f1f1f;--t:#f5f5f5;--m:#9a9a9a;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--t);font:14px/1.4 Roboto,Arial,sans-serif}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;align-items:center;gap:12px;padding:8px 16px;background:var(--bg);border-bottom:1px solid var(--s2)}
+.logo{display:flex;align-items:center;gap:6px;font-weight:800;font-size:21px;letter-spacing:-1px;cursor:pointer}
+.logo img{width:34px;height:34px}.logo b{color:var(--y)}
+.ic{width:40px;height:40px;border-radius:50%;font-size:20px}.ic:hover{background:var(--s2)}
+form.search{flex:1;max-width:620px;margin:0 auto;display:flex}
+.search input{flex:1;min-width:0;background:var(--s);border:1px solid #333;border-radius:20px 0 0 20px;padding:9px 16px;color:var(--t);font-size:15px;outline:0}
+.search input:focus{border-color:var(--y)}
+.search button{width:56px;background:var(--s2);border:1px solid #333;border-left:0;border-radius:0 20px 20px 0}
+.x{background:var(--y);color:#000;font-weight:700;border-radius:20px;padding:9px 16px;white-space:nowrap}
+.add:hover{filter:brightness(1.1)}
+.layout{display:flex}
+nav{width:210px;padding:12px;position:sticky;top:57px;align-self:flex-start;height:calc(100vh - 57px)}
+nav button{display:flex;width:100%;gap:18px;align-items:center;padding:10px 12px;border-radius:10px;font-size:14px;text-align:left}
+nav button:hover{background:var(--s2)}nav button.on{background:var(--s2);font-weight:700;color:var(--y)}
+main{flex:1;padding:20px 24px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px 16px}
+.card{cursor:pointer}
+.th{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#2a1a00,#000);display:grid;place-items:center}
+.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.th .pl{font-size:34px;color:var(--y);opacity:.8}
+.card:hover .th{outline:2px solid var(--y)}
+.meta{display:flex;gap:12px;margin-top:10px}
+.av{flex:none;width:36px;height:36px;border-radius:50%;background:var(--y);color:#000;font-weight:800;display:grid;place-items:center}
+.ti{font-weight:600;font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sub{color:var(--m);font-size:13px}
+.watch{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px}
+.player{aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;border:1px solid var(--s2)}
+.player iframe{width:100%;height:100%;border:0}
+.watch h1{font-size:20px;margin:12px 0 6px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.pill{background:var(--s2);border-radius:18px;padding:8px 16px;font-weight:600}.pill:hover{background:#333}
+.pill.y{background:var(--y);color:#000}
+.side .card{display:flex;gap:10px;margin-bottom:12px}.side .th{width:168px;flex:none;border-radius:8px}.side .meta{margin:0}
+.empty{text-align:center;color:var(--m);margin-top:12vh}.empty h2{color:var(--t)}
+.modal{position:fixed;inset:0;background:#000b;display:none;place-items:center;z-index:20;padding:16px}
+.modal.on{display:grid}
+.box{background:var(--s);border:1px solid #333;border-radius:16px;padding:22px;width:100%;max-width:460px}
+.box h2{margin:0 0 14px;color:var(--y)}
+.box label{display:block;color:var(--m);font-size:12px;margin:12px 0 4px}
+.box input{width:100%;background:#000;border:1px solid #333;border-radius:8px;padding:10px;color:var(--t);font-size:15px;outline:0}
+.box input:focus{border-color:var(--y)}
+.err{color:#ff6b6b;min-height:18px;margin-top:8px}
+@media(max-width:1000px){.watch{grid-template-columns:1fr}}
+@media(max-width:760px){nav{display:none}main{padding:14px 12px}.grid{grid-template-columns:1fr}.logo span{display:none}.add span{display:none}}
+</style></head><body>
+<header>
+<div class="logo" onclick="go('home')"><img alt="MyTube logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3QgeD0iMiIgeT0iMTIiIHdpZHRoPSI2MCIgaGVpZ2h0PSI0MCIgcng9IjEyIiBmaWxsPSIjRjc5ODFEIi8+PHBhdGggZD0iTTI2IDIydjIwbDE4LTEweiIgZmlsbD0iIzAwMCIvPjwvc3ZnPgo="><span>My<b>Tube</b></span></div>
+<form class="search" onsubmit="event.preventDefault();q=sq.value;go('home',true)"><input id="sq" placeholder="Search" autocomplete="off" oninput="q=this.value;if(view!=='home')view='home';render()"><button type="submit" aria-label="Search">🔍</button></form>
+</header>
+<div class="layout">
+<nav><button id="n-home" class="on" onclick="go('home')">🏠 Home</button><button id="n-hist" onclick="go('hist')">🕘 History</button></nav>
+<main id="app"></main>
+</div>
+<script>
+/* Videos are loaded from videos/vids.json (edit that file to change your videos) */
+var videos=[],hist=[],q='',view='home',cur=null;
+try{hist=JSON.parse(localStorage.getItem('mytube_h')||'[]')}catch(e){}
+function save(){try{localStorage.setItem('mytube_h',JSON.stringify(hist))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function go(v,keep){view=v;cur=null;if(!keep&&v==='home'){q='';sq.value=''}render();scrollTo(0,0)}
+function watch(id){cur=id;hist=[id].concat(hist.filter(function(x){return x!==id})).slice(0,50);save();render();scrollTo(0,0)}
+function card(v){return '<div class="card" onclick="watch(\''+v.id+'\')"><div class="th"><span class="pl">▶</span><img alt="" src="https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg" onerror="this.remove()"></div><div class="meta"><div class="av">'+esc((v.channel||v.title)[0].toUpperCase())+'</div><div><div class="ti">'+esc(v.title)+'</div><div class="sub">'+esc(v.channel||'MyTube')+'</div></div></div></div>'}
+function render(){
+ var a=document.getElementById('app');
+ document.getElementById('n-home').className=view==='home'?'on':'';document.getElementById('n-hist').className=view==='hist'?'on':'';
+ if(cur){var v=videos.find(function(x){return x.id===cur});if(!v){cur=null}else{
+  var rest=videos.filter(function(x){return x.id!==cur});
+  a.innerHTML='<div class="watch"><div><div class="player"><iframe src="https://www.youtube-nocookie.com/embed/'+v.id+'?autoplay=1&rel=0" allow="autoplay;encrypted-media;picture-in-picture;fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen title="'+esc(v.title)+'"></iframe></div><h1>'+esc(v.title)+'</h1><div class="row"><div class="av">'+esc((v.channel||v.title)[0].toUpperCase())+'</div><b>'+esc(v.channel||'MyTube')+'</b><span style="flex:1"></span><a class="pill" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v='+v.id+'">Open on YouTube</a></div></div><div class="side">'+rest.map(card).join('')+'</div></div>';return}}
+ var list=view==='hist'?hist.map(function(id){return videos.find(function(x){return x.id===id})}).filter(Boolean):videos;
+ var s=q.trim().toLowerCase();
+ if(s)list=list.filter(function(v){return (v.title+' '+(v.channel||'')).toLowerCase().indexOf(s)>-1});
+ if(!list.length){a.innerHTML='<div class="empty"><div style="font-size:56px">📺</div><h2>'+(videos.length?(s?'No results for “'+esc(q)+'”':'Nothing here yet'):'Welcome to MyTube')+'</h2><p>'+(videos.length?'Try a different search.':'No videos have been added yet.')+'</p>'+'</div>';return}
+ a.innerHTML=(view==='hist'?'<h2 style="margin-top:0">Watch history</h2>':'')+'<div class="grid">'+list.map(card).join('')+'</div>';
+}
+render();
+fetch('videos/vids.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){videos=d;render()}).catch(function(){document.getElementById('app').innerHTML='<div class="empty"><div style="font-size:56px">⚠️</div><h2>Couldn’t load videos/vids.json</h2><p>Open this page from a web server (like GitHub Pages), not by double-clicking the file, and check that videos/vids.json exists and is valid JSON.</p></div>'});
+</script></body></html>
