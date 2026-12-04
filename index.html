@@ -8,7 +8,7 @@ body{margin:0;background:var(--bg);color:var(--t);font:14px/1.4 Roboto,Arial,san
 button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;align-items:center;gap:12px;padding:8px 16px;background:var(--bg);border-bottom:1px solid var(--s2)}
 .logo{display:flex;align-items:center;gap:6px;font-weight:800;font-size:21px;letter-spacing:-1px;cursor:pointer}
-.logo img{width:34px;height:34px}.logo b{color:var(--y)}
+.logo img{width:34px;height:34px}.logo img.big{width:auto;height:46px;max-width:60vw;object-fit:contain}.logo b{color:var(--y)}
 .ic{width:40px;height:40px;border-radius:50%;font-size:20px}.ic:hover{background:var(--s2)}
 form.search{flex:1;max-width:620px;margin:0 auto;display:flex}
 .search input{flex:1;min-width:0;background:var(--s);border:1px solid #333;border-radius:20px 0 0 20px;padding:9px 16px;color:var(--t);font-size:15px;outline:0}
@@ -48,6 +48,7 @@ main{flex:1;padding:20px 24px;min-width:0}
 .box input{width:100%;background:#000;border:1px solid #333;border-radius:8px;padding:10px;color:var(--t);font-size:15px;outline:0}
 .box input:focus{border-color:var(--y)}
 .err{color:#ff6b6b;min-height:18px;margin-top:8px}
+.ih{margin:28px 0 12px;color:var(--y)}.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.igrid a{display:block;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#111}.igrid a:hover{outline:2px solid var(--y)}.igrid img{width:100%;height:100%;object-fit:cover}.inote{color:var(--m)}
 @media(max-width:1000px){.watch{grid-template-columns:1fr}}
 @media(max-width:760px){nav{display:none}main{padding:14px 12px}.grid{grid-template-columns:1fr}.logo span{display:none}.add span{display:none}}
 </style></head><body>
@@ -59,8 +60,24 @@ main{flex:1;padding:20px 24px;min-width:0}
 <nav><button id="n-home" class="on" onclick="go('home')">🏠 Home</button><button id="n-hist" onclick="go('hist')">🕘 History</button></nav>
 <main id="app"></main>
 </div>
+<script src="logo.js"></script>
 <script>
 /* Videos are loaded from videos/vids.json. "id" = a YouTube video id OR an mp4 file name inside the videos folder. */
+/* ===== IMAGE SEARCH SETTINGS (edit these) =====
+   IMAGE_SEARCH_URL: the search link. {q} is replaced with what the person typed.
+   parseImages: turns that site's response (JSON) into a list of {thumb, title, link}.
+   Default is Openverse (free, no key). Set IMAGE_SEARCH_URL to '' to turn image results off. */
+var IMAGE_SEARCH_URL='https://api.openverse.org/v1/images/?q={q}&page_size=18';
+function parseImages(data){return (data.results||[]).map(function(r){return{thumb:r.thumbnail||r.url,title:r.title||'',link:r.foreign_landing_url||r.url}})}
+/* ================================================ */
+var imgCache={},imgTimer=null;
+function imgBlock(s){return IMAGE_SEARCH_URL&&s?'<h2 class="ih">Images</h2><div id="imgs" class="igrid">'+(imgCache[s]||'')+'</div>':''}
+function queueImgs(s){if(!IMAGE_SEARCH_URL||imgCache[s])return;clearTimeout(imgTimer);imgTimer=setTimeout(function(){
+ fetch(IMAGE_SEARCH_URL.replace('{q}',encodeURIComponent(s))).then(function(r){return r.json()}).then(function(d){
+  var items=parseImages(d);
+  imgCache[s]=items.length?items.map(function(i){return '<a href="'+esc(i.link)+'" target="_blank" rel="noopener" title="'+esc(i.title)+'"><img loading="lazy" referrerpolicy="no-referrer" alt="'+esc(i.title)+'" src="'+esc(i.thumb)+'"></a>'}).join(''):'<p class="inote">No images found.</p>';
+  var el=document.getElementById('imgs');if(el&&q.trim().toLowerCase()===s)el.innerHTML=imgCache[s]
+ }).catch(function(){var el=document.getElementById('imgs');if(el&&q.trim().toLowerCase()===s)el.innerHTML='<p class="inote">Couldn’t load images.</p>'})},500)}
 var videos=[],hist=[],q='',view='home',cur=null;
 try{hist=JSON.parse(localStorage.getItem('mytube_h')||'[]')}catch(e){}
 function save(){try{localStorage.setItem('mytube_h',JSON.stringify(hist))}catch(e){}}
@@ -84,10 +101,14 @@ function render(){
   a.innerHTML='<div class="watch"><div><div class="player">'+p+'</div><h1>'+esc(v.title)+'</h1><div class="row"><div class="av">'+esc((v.channel||v.title)[0].toUpperCase())+'</div><b>'+esc(v.channel||'MyTube')+'</b><span style="flex:1"></span>'+link+'</div></div><div class="side">'+rest.map(card).join('')+'</div></div>';return}}
  var list=view==='hist'?hist.map(function(id){return videos.find(function(x){return x.id===id})}).filter(Boolean):videos;
  var s=q.trim().toLowerCase();
+ function put(h,s){a.innerHTML=h+(view==='home'?imgBlock(s):'');if(view==='home'&&s)queueImgs(s)}
  if(s)list=list.filter(function(v){return (v.title+' '+(v.channel||'')).toLowerCase().indexOf(s)>-1});
- if(!list.length){a.innerHTML='<div class="empty"><div style="font-size:56px">📺</div><h2>'+(videos.length?(s?'No results for “'+esc(q)+'”':'Nothing here yet'):'Welcome to MyTube')+'</h2><p>'+(videos.length?'Try a different search.':'No videos have been added yet.')+'</p></div>';return}
- a.innerHTML=(view==='hist'?'<h2 style="margin-top:0">Watch history</h2>':'')+'<div class="grid">'+list.map(card).join('')+'</div>';
+ if(!list.length){put('<div class="empty"><div style="font-size:56px">📺</div><h2>'+(videos.length?(s?'No results for “'+esc(q)+'”':'Nothing here yet'):'Welcome to MyTube')+'</h2><p>'+(videos.length?'Try a different search.':'No videos have been added yet.')+'</p></div>',s);return}
+ put((view==='hist'?'<h2 style="margin-top:0">Watch history</h2>':'')+'<div class="grid">'+list.map(card).join('')+'</div>',s);
 }
+(function(){var L=window.MYTUBE_LOGO;if(typeof L==='string'&&L.indexOf('data:image')===0){
+ document.querySelector('.logo').innerHTML='<img class="big" alt="MyTube" src="'+L+'">';
+ var f=document.createElement('link');f.rel='icon';f.href=L;document.head.appendChild(f)}})();
 render();
 fetch('videos/vids.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){videos=d;render()}).catch(function(){document.getElementById('app').innerHTML='<div class="empty"><div style="font-size:56px">⚠️</div><h2>Couldn’t load videos/vids.json</h2><p>Open this page from a web server (like GitHub Pages), not by double-clicking the file, and check that videos/vids.json exists and is valid JSON.</p></div>'});
 </script></body></html>
