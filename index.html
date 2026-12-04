@@ -67,7 +67,7 @@ main{flex:1;padding:20px 24px;min-width:0}
    IMAGE_SEARCH_URL: the search link. {q} is replaced with what the person typed.
    parseImages: turns that site's response (JSON) into a list of {thumb, title, link}.
    Default is Openverse (free, no key). Set IMAGE_SEARCH_URL to '' to turn image results off. */
-var IMAGE_SEARCH_URL='https://rule34.xxx/index.php?page=post&s=list&tags={q}';
+var IMAGE_SEARCH_URL='https://api.openverse.org/v1/images/?q={q}&page_size=18';
 function parseImages(data){return (data.results||[]).map(function(r){return{thumb:r.thumbnail||r.url,title:r.title||'',link:r.foreign_landing_url||r.url}})}
 /* ================================================ */
 var imgCache={},imgTimer=null;
